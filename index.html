@@ -44,27 +44,15 @@
   }
   .critter:active{cursor:grabbing}
   .letter{
-    font-size:168px;font-weight:900;line-height:1;letter-spacing:-.04em;
-    color:var(--tint);
-    /* glassmorphism: translucent tinted fill + frosted edge + inner light */
-    -webkit-text-stroke:2px rgba(255,255,255,.65);
-    text-shadow:
-      0 1px 0 rgba(255,255,255,.9) inset,
-      0 18px 34px rgba(20,18,8,.28),
-      0 4px 10px rgba(20,18,8,.18);
-    opacity:.92;
+    font-size:178px;font-weight:900;line-height:1;letter-spacing:-.04em;
+    /* the LETTER ITSELF is the glass — tinted glass gradient clipped to the glyph shape, no body behind it */
+    background:linear-gradient(150deg,rgba(255,255,255,.75) 0%,var(--tint) 30%,var(--glass) 75%,rgba(255,255,255,.35) 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    -webkit-text-stroke:2px rgba(255,255,255,.75);
+    filter:drop-shadow(0 20px 24px rgba(20,18,8,.30)) drop-shadow(0 3px 5px rgba(20,18,8,.20));
     position:relative;
   }
-  /* glass body behind the glyph: frosted panel clipped roughly to a blob so backdrop blur reads */
-  .glassbody{
-    position:absolute;inset:6px 8px;border-radius:38% 42% 44% 40%/42% 40% 44% 44%;
-    background:linear-gradient(135deg,rgba(255,255,255,.55),var(--glass) 45%,rgba(255,255,255,.18));
-    border:1.5px solid rgba(255,255,255,.75);
-    backdrop-filter:blur(var(--frost,10px)) saturate(1.5);
-    -webkit-backdrop-filter:blur(var(--frost,10px)) saturate(1.5);
-    box-shadow:inset 0 2px 6px rgba(255,255,255,.85),inset 0 -14px 24px rgba(255,255,255,.15),0 22px 38px rgba(25,20,5,.22);
-  }
-  .shine{position:absolute;left:16%;top:9%;width:34%;height:20%;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(6px);transform:rotate(-18deg);pointer-events:none}
   .eyes{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:flex;gap:16px;z-index:3;pointer-events:none}
   .eye{width:15px;height:26px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .07s}
   .blink .eye{transform:scaleY(.08)}
@@ -128,8 +116,7 @@ const critters = [];
 function makeCritter(def, i){
   const el = document.createElement('div');
   el.className = 'critter';
-  el.innerHTML = `<div class="glassbody"></div><div class="shine"></div>
-    <div class="letter">${def.ch}</div>
+  el.innerHTML = `<div class="letter">${def.ch}</div>
     <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
     <svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path d="M50 5 L46 30 L60 44 L48 58 L58 78 L50 97 M46 30 L28 40 M60 44 L80 50 M48 58 L30 70" stroke="rgba(255,255,255,.95)" stroke-width="1.6" fill="none"/>
@@ -183,10 +170,13 @@ function layout(drop){
 }
 addEventListener('resize', ()=>layout(false));
 
+let frostVal = 10;
 function applyColor(c){
   const hex = document.getElementById(c.def.colorEl).value;
-  c.el.style.setProperty('--glass', hexToRgba(hex, 0.38));
-  c.letterEl.style.setProperty('--tint', hexToRgba(hex, 0.55));
+  const a = 0.22 + (frostVal/22) * 0.45;   /* Frost slider = how milky/opaque the letter glass is */
+  c.el.style.setProperty('--glass', hexToRgba(hex, a));
+  c.letterEl.style.setProperty('--tint', hexToRgba(hex, Math.min(0.92, a + 0.25)));
+  c.letterEl.style.setProperty('--glass', hexToRgba(hex, a));
   c.hex = hex;
 }
 critters.forEach(applyColor);
@@ -196,7 +186,8 @@ DEFS.forEach(d=>{
   });
 });
 document.getElementById('frost').addEventListener('input', e=>{
-  critters.forEach(c=>c.el.style.setProperty('--frost', e.target.value+'px'));
+  frostVal = +e.target.value;
+  critters.forEach(applyColor);
 });
 document.getElementById('dropBtn').addEventListener('click', ()=>{
   critters.forEach((c,i)=>{ if(!c.broken){ c.y = -260 - i*140; c.x = c.homeX; c.vy = 0; c.vx = (Math.random()*2-1)*1.5; c.rot = 0; }});
