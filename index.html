@@ -1,272 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RIA — Glass Critters Sample</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
-    background:#f4f1ea;color:#17150f;overflow:hidden;
-    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
-  }
-  /* colourful backdrop so the glass has something to refract / blur */
-  .bg{position:fixed;inset:0;overflow:hidden;background:linear-gradient(160deg,#fdfbf6,#f1ead9)}
-  .blob{position:absolute;border-radius:50%;filter:blur(10px);opacity:.85}
-  .b1{width:55vmax;height:55vmax;left:-15vmax;top:-18vmax;background:radial-gradient(circle at 35% 35%,#ffd94d,#ff9d2e)}
-  .b2{width:48vmax;height:48vmax;right:-12vmax;top:-10vmax;background:radial-gradient(circle at 40% 40%,#7fd0ff,#2e7bff)}
-  .b3{width:50vmax;height:50vmax;left:22vw;bottom:-28vmax;background:radial-gradient(circle at 40% 35%,#8dffb0,#12b76a)}
-  .b4{width:34vmax;height:34vmax;right:6vw;bottom:-14vmax;background:radial-gradient(circle at 40% 35%,#ffb1c1,#ff4d6d)}
-  .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(20,20,20,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.05) 1px,transparent 1px);background-size:56px 56px}
-
-  header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 18px}
-  .title{font-weight:800;letter-spacing:.02em;font-size:15px}
-  .title span{opacity:.55;font-weight:600}
-  .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:8px 14px;box-shadow:0 8px 28px rgba(30,25,10,.10)}
-  .ctl{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
-  .ctl input[type=color]{width:30px;height:30px;border:none;border-radius:50%;background:none;cursor:pointer;padding:0}
-  .ctl input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-  .ctl input[type=color]::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-  .ctl input[type=range]{width:84px;accent-color:#17150f}
-  button{font:inherit;font-size:12px;font-weight:800;border:none;cursor:pointer;background:#17150f;color:#fff;border-radius:999px;padding:9px 16px}
-  button:active{transform:scale(.96)}
-  .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;font-size:12px;font-weight:600;opacity:.6;text-align:center;width:max-content;max-width:92vw}
-
-  #stage{position:fixed;inset:0;z-index:10}
-  .wordmark{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font-weight:900;font-size:24vw;letter-spacing:-.02em;color:#14120c;opacity:.92;line-height:.85;white-space:nowrap;pointer-events:none}
-
-  .critter{
-    position:absolute;left:0;top:0;width:150px;height:190px;cursor:grab;touch-action:none;
-    display:flex;align-items:center;justify-content:center;
-    will-change:transform;
-  }
-  .critter:active{cursor:grabbing}
-  .letter{
-    font-size:178px;font-weight:900;line-height:1;letter-spacing:-.04em;
-    /* the LETTER ITSELF is the glass — tinted glass gradient clipped to the glyph shape, no body behind it */
-    background:linear-gradient(150deg,rgba(255,255,255,.75) 0%,var(--tint) 30%,var(--glass) 75%,rgba(255,255,255,.35) 100%);
-    -webkit-background-clip:text;background-clip:text;
-    color:transparent;
-    -webkit-text-stroke:2px rgba(255,255,255,.75);
-    filter:drop-shadow(0 20px 24px rgba(20,18,8,.30)) drop-shadow(0 3px 5px rgba(20,18,8,.20));
-    position:relative;
-  }
-  .eyes{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:flex;gap:16px;z-index:3;pointer-events:none}
-  .eye{width:15px;height:26px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .07s}
-  .blink .eye{transform:scaleY(.08)}
-  .crack{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
-  .breaking .crack{opacity:1}
-  .shard{
-    position:absolute;width:26px;height:26px;z-index:20;pointer-events:none;
-    clip-path:polygon(50% 0,100% 82%,12% 100%);
-    border:1px solid rgba(255,255,255,.8);
-    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
-    box-shadow:inset 0 1px 3px rgba(255,255,255,.9);
-  }
-  @media (max-width:560px){
-    .critter{width:104px;height:136px}
-    .letter{font-size:112px}
-    .eye{width:11px;height:19px}
-    .eyes{gap:11px}
-    .wordmark{font-size:30vw}
-    header{padding:10px 12px}
-    .controls{border-radius:18px}
-  }
-</style>
-</head>
-<body>
-<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="grid"></div></div>
-
-<header>
-  <div class="title">RIA <span>— glass critters sample</span></div>
-  <div class="controls">
-    <label class="ctl">R <input type="color" id="cR" value="#ff4d6d"></label>
-    <label class="ctl">I <input type="color" id="cI" value="#2e9bff"></label>
-    <label class="ctl">A <input type="color" id="cA" value="#ffb020"></label>
-    <label class="ctl">Frost <input type="range" id="frost" min="0" max="22" value="10"></label>
-    <button id="dropBtn" type="button">Drop them again</button>
-  </div>
-</header>
-
-<div id="stage">
-  <div class="wordmark">RIA</div>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oranienbaum&display=swap" rel="stylesheet">
+<style>:root{--serif:"Oranienbaum",serif}*{margin:0}body{font-family:Inter,sans-serif;background:#F4F9FF;color:#00193C}
+.panel{max-width:1060px;margin:0 auto;padding:28px 20px 8px}
+.panel h1{font-family:var(--serif);font-weight:400;font-size:34px;color:#003D8F;margin-bottom:6px}
+.panel p{font-size:14px;opacity:.75;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid rgba(0,25,60,.12);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row .dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,25,60,.25)}
+.row label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.row select,.row input[type=color]{font:500 14px Inter,sans-serif;padding:6px 8px;border:1px solid rgba(0,25,60,.2);border-radius:8px;background:#fff}
+.row input[type=color]{padding:2px;width:44px;height:32px}
+.row input[type=range]{width:110px}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.presets button{font:600 14px Inter,sans-serif;padding:10px 18px;border-radius:99px;border:1px solid #1E6DEB;background:#1E6DEB;color:#fff;cursor:pointer}
+.presets button.alt{background:#fff;color:#1E6DEB}
+#readout{width:100%;font:12px/1.5 monospace;background:#00193C;color:#cfe6ff;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all}
+.spacer{height:34vh;display:grid;place-items:center;font-size:14px;letter-spacing:.2em;text-transform:uppercase;opacity:.45}
+</style></head><body>
+<div class="panel">
+<h1>RIA — Glass Critters</h1>
+<p>Built on the original fuzzy-critter logic: each critter is an outline shape puffed into a 3D body, with the same drop / bounce / collide physics, blinking eyes that watch your cursor, and drag-to-throw. Only three critters — the letter shapes <b>R, I, A</b> — and the surface is glass instead of fur. <b>Tap a letter (no drag) and it breaks</b> into glass shards, then reforms and drops back in. Change a colour or the frost and the footer rebuilds. Nothing here touches the main site.</p>
+<div id="rows"></div>
+<div class="presets">
+<button data-preset="default">Reset colours</button>
+<button data-preset="client" class="alt">Client palette (blues + green)</button>
+<button data-preset="shields" class="alt">R back to rose</button>
 </div>
-
-<div class="hint">Tap a letter to BREAK it &nbsp;·&nbsp; drag to throw it &nbsp;·&nbsp; it reforms and drops back in</div>
-
+<div id="readout"></div>
+</div>
+<div class="spacer">Scroll down — footer below</div>
+<footer class="fcf-root">
+<style>.fcf-root{position:relative;overflow:hidden;width:100%;box-sizing:border-box;padding:72px clamp(20px,5vw,64px) 0;border-top:1px solid var(--color-border);background:var(--color-background);color:var(--color-foreground);font-family:Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}.fcf-root *,.fcf-root *::before,.fcf-root *::after{box-sizing:border-box}.fcf-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:48px}.fcf-name{margin:0;font-family:var(--serif);font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.02em}.fcf-tag{margin:8px 0 0;max-width:26ch;font-size:15px;line-height:1.5;color:var(--color-muted-foreground)}.fcf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.fcf-ct{margin:0 0 14px;font-size:13px;line-height:1.2;color:var(--color-muted-foreground)}.fcf-list{margin:0;padding:0;list-style:none}.fcf-list li{margin:0;line-height:1.3}.fcf-list li+li{margin-top:10px}.fcf-link{position:relative;z-index:3;color:var(--color-foreground);text-decoration:none;font-size:15px;transition:color .2s ease}.fcf-link:hover{color:var(--color-muted-foreground)}.fcf-link:focus-visible,.fcf-again:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:2px}.fcf-bottom{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 24px;margin-top:64px;padding-top:20px;border-top:1px solid var(--color-border);font-size:13px;line-height:1.3;color:var(--color-muted-foreground)}.fcf-legal{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:20px}.fcf-legal .fcf-link{font-size:13px;color:var(--color-muted-foreground)}.fcf-legal .fcf-link:hover{color:var(--color-foreground)}.fcf-again{margin:0;padding:0;border:0;background:none;font:inherit;line-height:inherit;color:var(--color-foreground);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-border);transition:text-decoration-color .2s ease}.fcf-again:hover{text-decoration-color:currentColor}.fcf-word{position:relative;z-index:1;display:block;left:50%;width:max-content;margin:clamp(48px,7vw,110px) 0 0;padding:0 .065em .05em 0;transform:translateX(-50%);font-size:22vw;font-weight:400;letter-spacing:-.065em;line-height:.82;white-space:nowrap;color:var(--color-foreground);user-select:none;-webkit-user-select:none;font-family:var(--serif)}.fcf-ch{display:inline-block;transform-origin:50% 0}.fcf-stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}.fcf-stage.fcf-ready{opacity:1}.fcf-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}.fcf-haze{position:absolute;left:0;right:0;top:0;height:150px;z-index:2;pointer-events:none}.fcf-haze i{position:absolute;inset:0}.fcf-haze i:nth-child(1){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%)}.fcf-haze i:nth-child(2){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 0%,#000 30%,transparent 70%);mask-image:linear-gradient(#000 0%,#000 30%,transparent 70%)}.fcf-haze i:nth-child(3){-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 0%,transparent 45%);mask-image:linear-gradient(#000 0%,transparent 45%)}.fcf-haze::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--color-background),transparent 38%)}.fcf-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media (hover:hover) and (pointer:fine){.fcf-root.fcf-over{cursor:grab}}.fcf-root.fcf-grab,.fcf-root.fcf-grab *{cursor:grabbing !important;user-select:none;-webkit-user-select:none}@media (max-width:760px){.fcf-top{grid-template-columns:minmax(0,1fr);gap:36px}.fcf-cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}}@media (prefers-reduced-motion:reduce){.fcf-stage,.fcf-link,.fcf-again{transition:none}}.fcf-root{--color-background:#0a2a5e;--color-foreground:#ffffff;--color-border:rgba(255,255,255,.28);--color-muted-foreground:rgba(255,255,255,.72);--color-primary:#9cc2ff;background:linear-gradient(155deg,#123f7b 0%,#0a2a5e 45%,#0e5b4a 100%)}.fcf-word{color:#ffffff}</style>
+<div class="fcf-top"><div><p class="fcf-name">RIA</p>
+<p class="fcf-tag">Three glass letters. Tap one to break it.</p></div>
+<nav class="fcf-cols" aria-label="Footer"><div><p class="fcf-ct">Explore</p><ul class="fcf-list"><li><a class="fcf-link" href="#">Home</a></li><li><a class="fcf-link" href="#">About</a></li><li><a class="fcf-link" href="#">Care Areas</a></li><li><a class="fcf-link" href="#">Notes</a></li></ul></div><div><p class="fcf-ct">Others</p><ul class="fcf-list"><li><a class="fcf-link" href="#">Services</a></li><li><a class="fcf-link" href="#">Journey</a></li><li><a class="fcf-link" href="#">Gallery</a></li><li><a class="fcf-link" href="#">Contact</a></li></ul></div><div><p class="fcf-ct">Visit</p><ul class="fcf-list"><li><a class="fcf-link" href="#">WhatsApp +1 647 891 5272</a></li><li><a class="fcf-link" href="#">Call the clinic</a></li><li><a class="fcf-link" href="#">Directions</a></li><li><a class="fcf-link" href="#">Policies</a></li></ul></div></nav></div>
+<div class="fcf-bottom"><span>RIA glass critter sample</span>
+<span class="fcf-legal"><a class="fcf-link" href="#">Policies</a>
+<button type="button" class="fcf-again">Drop them again</button></span></div>
+<div class="fcf-word" role="img" aria-label="RIA"><span class="fcf-ch" aria-hidden="true">R</span><span class="fcf-ch" aria-hidden="true">I</span><span class="fcf-ch" aria-hidden="true">A</span></div>
+<div class="fcf-stage" aria-hidden="true"></div>
+<div class="fcf-haze" aria-hidden="true"><i></i><i></i><i></i></div>
+<p class="fcf-sr">Three glass letters sit along the bottom of the footer. Drag them around, or tap one to break it.</p>
+</footer>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="glass.js"></script>
 <script>
-const stage = document.getElementById('stage');
-const FLOOR_PAD = 26;
-const GRAV = 0.55, BOUNCE = 0.52, AIR = 0.995;
-
-function hexToRgba(hex, a){
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
-}
-
-const DEFS = [
-  {ch:'R', key:'R', colorEl:'cR'},
-  {ch:'I', key:'I', colorEl:'cI'},
-  {ch:'A', key:'A', colorEl:'cA'},
-];
-const critters = [];
-
-function makeCritter(def, i){
-  const el = document.createElement('div');
-  el.className = 'critter';
-  el.innerHTML = `<div class="letter">${def.ch}</div>
-    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
-    <svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path d="M50 5 L46 30 L60 44 L48 58 L58 78 L50 97 M46 30 L28 40 M60 44 L80 50 M48 58 L30 70" stroke="rgba(255,255,255,.95)" stroke-width="1.6" fill="none"/>
-      <path d="M50 5 L46 30 L60 44 L48 58 L58 78 L50 97" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none"/>
-    </svg>`;
-  stage.appendChild(el);
-  const c = {
-    def, el,
-    letterEl: el.querySelector('.letter'),
-    x: 0, y: -260 - i*160, vx: (Math.random()*2-1)*1.6, vy: 0,
-    rot: 0, vr: 0, w: el.offsetWidth, h: el.offsetHeight,
-    held: false, broken: false, squash: 1,
-    px:0, py:0, pt:0, moved:0, downAt:0,
-  };
-  el.addEventListener('pointerdown', e => {
-    if (c.broken) return;
-    c.held = true; c.moved = 0; c.downAt = performance.now();
-    c.px = e.clientX; c.py = e.clientY;
-    el.setPointerCapture(e.pointerId);
-  });
-  el.addEventListener('pointermove', e => {
-    if (!c.held) return;
-    const dx = e.clientX - c.px, dy = e.clientY - c.py;
-    c.moved += Math.abs(dx) + Math.abs(dy);
-    c.x += dx; c.y += dy; c.vx = dx * 0.9; c.vy = dy * 0.9;
-    c.px = e.clientX; c.py = e.clientY;
-  });
-  el.addEventListener('pointerup', e => {
-    if (!c.held) return;
-    c.held = false;
-    const quick = performance.now() - c.downAt < 350;
-    if (quick && c.moved < 12) breakCritter(c);   /* TAP = break */
-  });
-  el.addEventListener('pointercancel', ()=>{ c.held = false; });
-  critters.push(c);
-  return c;
-}
-DEFS.forEach(makeCritter);
-layout(true);
-
-function floorY(){ return innerHeight - FLOOR_PAD; }
-function layout(drop){
-  critters.forEach(c=>{ c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; });
-  const w = critters[0].w, gap = Math.max(10, Math.min(40, innerWidth*0.04));
-  const total = w*3 + gap*2;
-  let sx = Math.max(4, (innerWidth - total)/2);
-  critters.forEach((c,i)=>{
-    c.homeX = sx + i*(w+gap);
-    if (drop){ c.x = c.homeX; c.vx = 0; }
-  });
-}
-addEventListener('resize', ()=>layout(false));
-
-let frostVal = 10;
-function applyColor(c){
-  const hex = document.getElementById(c.def.colorEl).value;
-  const a = 0.22 + (frostVal/22) * 0.45;   /* Frost slider = how milky/opaque the letter glass is */
-  c.el.style.setProperty('--glass', hexToRgba(hex, a));
-  c.letterEl.style.setProperty('--tint', hexToRgba(hex, Math.min(0.92, a + 0.25)));
-  c.letterEl.style.setProperty('--glass', hexToRgba(hex, a));
-  c.hex = hex;
-}
-critters.forEach(applyColor);
-DEFS.forEach(d=>{
-  document.getElementById(d.colorEl).addEventListener('input', ()=>{
-    critters.filter(c=>c.def.key===d.key).forEach(applyColor);
-  });
+const LETTERS=[["R","#fc3b6d"],["I","#2e9bff"],["A","#ff9d0a"]];
+const Q=new URLSearchParams(location.search);
+const cur=LETTERS.map((d,i)=>({ch:d[0], c: Q.get("c"+i)||d[1]}));
+let frost=parseFloat(Q.get("f")); if(!(frost>=0&&frost<=0.6)) frost=0.16;
+const rows=document.getElementById("rows");
+function apply(){ const p=new URLSearchParams(); cur.forEach((c,i)=>p.set("c"+i,c.c)); p.set("f",frost); location.href="?"+p.toString()+"#foot"; }
+cur.forEach((c,i)=>{
+  const row=document.createElement("div"); row.className="row";
+  row.innerHTML=`<span class="dot" style="background:${c.c}"></span><label>Letter ${c.ch} — glass colour</label>`;
+  const inp=document.createElement("input"); inp.type="color"; inp.value=c.c;
+  inp.onchange=()=>{ c.c=inp.value; apply(); };
+  row.appendChild(inp); rows.appendChild(row);
 });
-document.getElementById('frost').addEventListener('input', e=>{
-  frostVal = +e.target.value;
-  critters.forEach(applyColor);
+const frow=document.createElement("div"); frow.className="row";
+frow.innerHTML=`<label>Frost (glass roughness)</label>`;
+const fr=document.createElement("input"); fr.type="range"; fr.min="0"; fr.max="0.6"; fr.step="0.02"; fr.value=frost;
+fr.onchange=()=>{ frost=parseFloat(fr.value); apply(); };
+frow.appendChild(fr); rows.appendChild(frow);
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.preset==="default") location.href="?#foot";
+  if(b.dataset.preset==="client"){ cur[0].c="#003D8F"; cur[1].c="#327CDF"; cur[2].c="#96CA5B"; apply(); }
+  if(b.dataset.preset==="shields"){ cur[0].c="#fc3b6d"; apply(); }
 });
-document.getElementById('dropBtn').addEventListener('click', ()=>{
-  critters.forEach((c,i)=>{ if(!c.broken){ c.y = -260 - i*140; c.x = c.homeX; c.vy = 0; c.vx = (Math.random()*2-1)*1.5; c.rot = 0; }});
-});
-
-/* ---- break into glass shards, then reform ---- */
-const shards = [];
-function breakCritter(c){
-  if (c.broken) return;
-  c.broken = true;
-  c.el.classList.add('breaking');
-  const cx = c.x + c.w/2, cy = c.y + c.h/2;
-  setTimeout(()=>{
-    c.el.style.visibility = 'hidden';
-    c.el.classList.remove('breaking');
-    for (let i=0;i<16;i++){
-      const s = document.createElement('div');
-      s.className = 'shard';
-      const sz = 12 + Math.random()*30;
-      s.style.width = sz+'px'; s.style.height = sz+'px';
-      s.style.background = hexToRgba(c.hex || '#ffffff', 0.35 + Math.random()*0.3);
-      stage.appendChild(s);
-      shards.push({el:s, x:cx + (Math.random()*70-35), y:cy + (Math.random()*70-35),
-        vx:(Math.random()*2-1)*6.5, vy:-(2 + Math.random()*6), rot:Math.random()*360,
-        vr:(Math.random()*2-1)*16, life:1});
-    }
-    setTimeout(()=>{  /* reform + drop back in */
-      c.broken = false; c.el.style.visibility = 'visible';
-      c.x = c.homeX; c.y = -260; c.vx = 0; c.vy = 0; c.rot = 0;
-    }, 1500);
-  }, 130);
-}
-
-/* ---- blink + eye tracking ---- */
-setInterval(()=>{
-  critters.forEach(c=>{
-    if (c.broken || Math.random() < 0.45) return;
-    c.el.classList.add('blink');
-    setTimeout(()=>c.el.classList.remove('blink'), 130);
-  });
-}, 2100);
-let mouseX = innerWidth/2;
-addEventListener('pointermove', e=>{ mouseX = e.clientX; });
-
-/* ---- physics loop ---- */
-function tick(){
-  critters.forEach(c=>{
-    if (!c.broken && !c.held){
-      c.vy += GRAV; c.vx *= AIR;
-      c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.vr *= 0.96;
-      const fl = floorY() - c.h;
-      if (c.y >= fl){
-        c.y = fl;
-        if (Math.abs(c.vy) > 1.6){ c.vy = -c.vy * BOUNCE; c.squash = 0.82; c.vx *= 0.8; }
-        else { c.vy = 0; c.vx *= 0.86; c.vx += (c.homeX - c.x) * 0.004; if (Math.abs(c.vx) < 0.02 && Math.abs(c.homeX - c.x) < 1){ c.vx = 0; c.x = c.homeX; } }
-        c.rot *= 0.8;
-      }
-      if (c.x < 4){ c.x = 4; c.vx = Math.abs(c.vx)*0.7; }
-      if (c.x > innerWidth - c.w - 4){ c.x = innerWidth - c.w - 4; c.vx = -Math.abs(c.vx)*0.7; }
-      if (c.y < -400) c.y = -400;
-    }
-    c.squash += (1 - c.squash) * 0.18;
-    const look = Math.max(-5, Math.min(5, (mouseX - (c.x + c.w/2)) / 60));
-    c.el.style.transform = `translate(${c.x}px,${c.y}px) rotate(${c.rot}deg) scaleY(${c.squash})`;
-    c.el.querySelector('.eyes').style.transform = `translate(calc(-50% + ${look}px),-50%)`;
-  });
-  for (let i = shards.length-1; i >= 0; i--){
-    const s = shards[i];
-    s.vy += GRAV * 0.9; s.x += s.vx; s.y += s.vy; s.rot += s.vr;
-    const fl = floorY() - 8;
-    if (s.y > fl){ s.y = fl; s.vy = -Math.abs(s.vy)*0.35; s.vx *= 0.7; s.vr *= 0.6; }
-    s.life -= 0.011;
-    s.el.style.transform = `translate(${s.x}px,${s.y}px) rotate(${s.rot}deg)`;
-    s.el.style.opacity = Math.max(0, s.life);
-    if (s.life <= 0){ s.el.remove(); shards.splice(i,1); }
-  }
-  requestAnimationFrame(tick);
-}
-tick();
+document.getElementById("readout").textContent="Current settings — send me this:\n"+cur.map(c=>`${c.ch} glass=${c.c}`).join("\n")+`\nfrost=${frost}`;
+if(location.hash==="#foot") setTimeout(()=>document.querySelector(".fcf-root").scrollIntoView(),350);
 </script>
-</body>
-</html>
+</body></html>
